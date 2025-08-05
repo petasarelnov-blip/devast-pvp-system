@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Игроки - PvP система{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i class="fas fa-users me-2"></i>
+            Управление игроками
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Список игроков</h5>
+                <span class="badge bg-primary">Всего: {{ players|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if players %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-1"></i>ID</th>
+                                <th><i class="fas fa-user me-1"></i>Логин</th>
+                                <th><i class="fas fa-map-marker-alt me-1"></i>Позиция</th>
+                                <th><i class="fas fa-bed me-1"></i>Спальный мешок</th>
+                                <th><i class="fas fa-sword me-1"></i>PvP режим</th>
+                                <th><i class="fas fa-clock me-1"></i>Последний раз в сети</th>
+                                <th><i class="fas fa-cog me-1"></i>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player in players %}
+                            <tr>
+                                <td><strong>{{ player.gid }}</strong></td>
+                                <td>
+                                    <span class="status-indicator status-{{ 'pvp' if player.in_pvp_mode else 'online' }}"></span>
+                                    {{ player.login or 'Игрок #' + player.gid|string }}
+                                </td>
+                                <td class="text-muted small">
+                                    {% if player.position_x and player.position_y %}
+                                        {{ "%.0f"|format(player.position_x) }}, {{ "%.0f"|format(player.position_y) }}
+                                    {% else %}
+                                        Неизвестно
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if player.has_sleeping_bag %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Есть
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Нет
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if player.in_pvp_mode %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-sword me-1"></i>Активен
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-home me-1"></i>Обычный режим
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">
+                                    {% if player.last_seen %}
+                                        {{ player.last_seen.strftime('%d.%m.%Y %H:%M') }}
+                                    {% else %}
+                                        Никогда
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" 
+                                            onclick="showPlayerDetails({{ player.gid }})" 
+                                            title="Подробная информация">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Пока нет игроков</h5>
+                    <p class="text-muted">Игроки появятся здесь после подключения к серверу через webhook</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if players %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie me-2"></i>Статистика игроков</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-success">{{ players|selectattr('has_sleeping_bag')|list|length }}</h4>
+                        <small class="text-muted">С спальными мешками</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-warning">{{ players|selectattr('in_pvp_mode')|list|length }}</h4>
+                        <small class="text-muted">В PvP режиме</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Информация</h5>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2">
+                    <i class="fas fa-circle text-success me-1"></i>
+                    Зеленый - игроки с спальными мешками
+                </p>
+                <p class="small mb-2">
+                    <i class="fas fa-circle text-warning me-1"></i>
+                    Желтый - игроки в PvP режиме
+                </p>
+                <p class="small mb-0">
+                    <i class="fas fa-circle text-secondary me-1"></i>
+                    Серый - обычные игроки
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

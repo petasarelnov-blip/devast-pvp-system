@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки - PvP система{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">
+            <i class="fas fa-cog me-2"></i>
+            Настройки PvP системы
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-map-marker-alt me-2"></i>Координаты PvP арены</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="arena_x" class="form-label">Центр арены X (0-149)</label>
+                                <input type="number" class="form-control" id="arena_x" name="arena_x" value="{{ config.PVP_ARENA_CENTER_X }}" min="0" max="149">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="arena_y" class="form-label">Центр арены Y (0-149)</label>
+                                <input type="number" class="form-control" id="arena_y" name="arena_y" value="{{ config.PVP_ARENA_CENTER_Y }}" min="0" max="149">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Сохранить координаты
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-gift me-2"></i>Предметы для выдачи</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Предметы, которые получают игроки при входе в PvP режим:</p>
+                <div class="row">
+                    {% for item in config.FULL_GEAR_ITEMS %}
+                    <div class="col-md-4 mb-2">
+                        <span class="badge bg-secondary">{{ item }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Для изменения списка предметов отредактируйте файл config.py
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-server me-2"></i>Подключение к серверу</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">IP адрес вашего сервера:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="server-ip" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyServerIP()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Команда для игры:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="webhook-command" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyWebhookCommand()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Важно:</strong> Вам нужно развернуть этот сервер на хостинге с публичным IP адресом. 
+                    Replit предоставляет временный URL, но для стабильной работы рекомендуется использовать 
+                    постоянный хостинг.
+                </div>
+                
+                <div class="mt-3">
+                    <button type="button" class="btn btn-info" onclick="testWebhook()">
+                        <i class="fas fa-vial me-1"></i>
+                        Тест подключения
+                    </button>
+                    <small class="text-muted d-block mt-1">Проверить работу webhook с тестовыми данными</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-book me-2"></i>Инструкция по подключению</h5>
+            </div>
+            <div class="card-body">
+                <ol class="small">
+                    <li>Разверните сервер на хостинге</li>
+                    <li>Получите публичный IP адрес</li>
+                    <li>В игре Devast.io введите команду: <code>!start-webhook=ВАШ_IP</code></li>
+                    <li>Игроки смогут использовать <code>!start_pvp</code></li>
+                </ol>
+                
+                <h6 class="mt-3">Команды для выдачи предметов:</h6>
+                <div class="small">
+                    <p><strong>Спальный мешок:</strong><br>
+                    <code>!item=sleeping_bag</code></p>
+                    
+                    <p><strong>PvP снаряжение:</strong><br>
+                    <code>!item=bullet_sniper</code><br>
+                    <code>!item=energy_cells</code><br>
+                    <code>!item=laser_submachine</code><br>
+                    <code>!item=ak47</code><br>
+                    <code>!item=armor_tesla_2</code><br>
+                    <code>!item=armor_fire_3</code></p>
+                    
+                    <p><strong>Команды для тестирования:</strong><br>
+                    <code>!test</code> - телепорт на 0,0<br>
+                    <code>!start_pvp</code> - вход в PvP режим</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set server IP (using current hostname)
+    const serverIP = window.location.hostname;
+    document.getElementById('server-ip').value = serverIP + ':5000';
+    document.getElementById('webhook-command').value = '!start-webhook=' + serverIP;
+});
+
+function copyServerIP() {
+    const serverIP = document.getElementById('server-ip');
+    navigator.clipboard.writeText(serverIP.value).then(function() {
+        alert('IP адрес скопирован в буфер обмена');
+    });
+}
+
+function copyWebhookCommand() {
+    const command = document.getElementById('webhook-command');
+    navigator.clipboard.writeText(command.value).then(function() {
+        alert('Команда скопирована в буфер обмена');
+    });
+}
+
+function testWebhook() {
+    fetch('/test-webhook', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert('Тест выполнен! Проверьте логи системы. Команд отправлено: ' + data.content.length);
+        // Refresh page to show new data
+        setTimeout(() => location.reload(), 1000);
+    })
+    .catch(error => {
+        alert('Ошибка при тестировании: ' + error);
+        console.error('Test error:', error);
+    });
+}
+</script>
+{% endblock %}
